@@ -5,8 +5,29 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const isStaticEntry = process.env.STATIC_ENTRY === '1';
+
   return {
     base: './',
+    build: isStaticEntry
+      ? {
+          outDir: '.static-tmp',
+          emptyOutDir: true,
+          assetsDir: 'static',
+          rollupOptions: {
+            output: {
+              entryFileNames: 'static/app.js',
+              chunkFileNames: 'static/chunk-[hash].js',
+              assetFileNames: (assetInfo) => {
+                const name = assetInfo.names?.[0] || assetInfo.name || '';
+                return name.endsWith('.css')
+                  ? 'static/app.css'
+                  : 'static/[name]-[hash][extname]';
+              },
+            },
+          },
+        }
+      : undefined,
     plugins: [
       react(),
       tailwindcss(),
@@ -18,6 +39,17 @@ export default defineConfig(() => {
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
+            return;
+          }
+          if (isStaticEntry) {
+            const tmpDir = path.resolve(__dirname, '.static-tmp');
+            const tmpStatic = path.resolve(tmpDir, 'static');
+            const targetStatic = path.resolve(__dirname, 'static');
+            if (fs.existsSync(tmpStatic)) {
+              fs.rmSync(targetStatic, {recursive: true, force: true});
+              fs.cpSync(tmpStatic, targetStatic, {recursive: true, force: true});
+              fs.rmSync(tmpDir, {recursive: true, force: true});
+            }
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');

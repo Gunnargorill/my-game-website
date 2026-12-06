@@ -21,23 +21,32 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      window.__loadStaticEntry = function () {
+        if (window.__WAYFINDER_MOUNTED__ || window.__WAYFINDER_STATIC_LOADED__) return;
+        window.__WAYFINDER_STATIC_LOADED__ = true;
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = './static/app.css';
+        document.head.appendChild(css);
+        var js = document.createElement('script');
+        js.type = 'module';
+        js.src = './static/app.js';
+        document.head.appendChild(js);
+      };
+    </script>
   </head>
   <body class="bg-[#0B0F17] text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-100">
     <div id="root"></div>
-    <script type="module" src="./src/main.tsx" onerror="window.__WAYFINDER_ENTRY_ERROR__=true"></script>
+    <script type="module" src="./src/main.tsx" onerror="window.__loadStaticEntry()"></script>
     <script>
       window.addEventListener('DOMContentLoaded', function () {
         window.setTimeout(function () {
           var root = document.getElementById('root');
           if (!window.__WAYFINDER_MOUNTED__ && root && root.childElementCount === 0) {
-            root.innerHTML =
-              '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0B0F17;color:#E2E8F0;font-family:system-ui,-apple-system,sans-serif;">' +
-              '<div style="max-width:520px;width:100%;background:#121824;border:1px solid #1F2937;border-radius:12px;padding:28px;">' +
-              '<h1 style="margin:0 0 10px;font-size:20px;color:#F8FAFC;">Build Required for Static Hosting</h1>' +
-              '<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#94A3B8;">This repository uses TypeScript and Vite. To serve it on GitHub Pages, set Pages Source to <strong>GitHub Actions</strong> (using the included workflow) or run <code>npm run build</code> and publish the <code>dist/</code> folder.</p>' +
-              '</div></div>';
+            window.__loadStaticEntry();
           }
-        }, 1800);
+        }, 450);
       });
     </script>
   </body>
