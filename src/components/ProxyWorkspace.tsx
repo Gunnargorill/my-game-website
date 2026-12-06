@@ -112,20 +112,50 @@ export function ProxyWorkspace({
           }),
         });
 
-        const payload = await res.json();
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && contentType.includes('application/json')) {
+          const payload = await res.json();
+          if (controller.signal.aborted) return;
+
+          if (typeof payload.finalUrl === 'string' && payload.finalUrl) {
+            setAddressInput(payload.finalUrl);
+          }
+          if (typeof payload.title === 'string' && payload.title) {
+            setPageTitle(payload.title);
+          } else {
+            setPageTitle(normalized);
+          }
+          if (typeof payload.html === 'string') {
+            setRenderedHtml(payload.html);
+          }
+          return;
+        }
+
+        // Static host fallback (e.g. GitHub Pages without Node backend)
+        const relayRes = await fetch(
+          `https://api.allorigins.win/get?url=${encodeURIComponent(normalized)}`,
+          { signal: controller.signal }
+        );
+        if (!relayRes.ok) {
+          throw new Error('Static proxy relay unavailable.');
+        }
+        const relayData = await relayRes.json();
         if (controller.signal.aborted) return;
 
-        if (typeof payload.finalUrl === 'string' && payload.finalUrl) {
-          setAddressInput(payload.finalUrl);
-        }
-        if (typeof payload.title === 'string' && payload.title) {
-          setPageTitle(payload.title);
-        } else {
-          setPageTitle(normalized);
-        }
-        if (typeof payload.html === 'string') {
-          setRenderedHtml(payload.html);
-        }
+        const rawHtml = typeof relayData?.contents === 'string' ? relayData.contents : '';
+        const finalRelayUrl =
+          typeof relayData?.status?.url === 'string' && relayData.status.url
+            ? relayData.status.url
+            : normalized;
+
+        const bridgeSnippet = `<base href="${finalRelayUrl.replace(/"/g, '&quot;')}" /><script>(function(){document.addEventListener('click',function(e){var a=e.target;while(a&&a.tagName!=='A')a=a.parentElement;if(!a)return;var h=a.getAttribute('href');if(!h||h.charAt(0)==='#'||h.indexOf('javascript:')===0)return;e.preventDefault();try{var u=new URL(h,${JSON.stringify(finalRelayUrl)});if(u.protocol==='http:'||u.protocol==='https:')window.parent.postMessage({type:'wayfinder:navigate',url:u.toString()},'*');}catch(err){}},true);})();</script>`;
+        const hydrated = /<head\b[^>]*>/i.test(rawHtml)
+          ? rawHtml.replace(/<head\b[^>]*>/i, (m: string) => `${m}${bridgeSnippet}`)
+          : `${bridgeSnippet}${rawHtml}`;
+
+        setAddressInput(finalRelayUrl);
+        setPageTitle(finalRelayUrl);
+        setRenderedHtml(hydrated);
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') return;
         setRenderedHtml(

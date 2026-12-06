@@ -1,3 +1,7 @@
+import cover2048 from '../assets/images/game_cover_2048_1796577780196.jpg';
+import coverBreakout from '../assets/images/game_cover_breakout_1796577779973.jpg';
+import coverMinesweeper from '../assets/images/game_cover_minesweeper_1796577779818.jpg';
+import coverTetris from '../assets/images/game_cover_tetris_1796577780275.jpg';
 import type { CloakPreset, GameMeta, QuickLinkItem } from '../types/portal';
 
 export const GAMES_CATALOG: GameMeta[] = [
@@ -7,7 +11,7 @@ export const GAMES_CATALOG: GameMeta[] = [
     category: 'Puzzle',
     summary: 'Slide matching numbered tiles together to reach the 2048 keystone.',
     controls: 'Arrow keys, WASD, or swipe',
-    coverImage: '/src/assets/images/game_cover_2048_1796577780196.jpg',
+    coverImage: cover2048,
     accentColor: '#3B82F6',
     unitLabel: 'Best',
   },
@@ -17,7 +21,7 @@ export const GAMES_CATALOG: GameMeta[] = [
     category: 'Puzzle',
     summary: 'Rotate and drop geometric tetrominoes to clear full horizontal rows.',
     controls: 'Arrows move/rotate · Space hard drop',
-    coverImage: '/src/assets/images/game_cover_tetris_1796577780275.jpg',
+    coverImage: coverTetris,
     accentColor: '#F59E0B',
     unitLabel: 'Best',
   },
@@ -27,7 +31,7 @@ export const GAMES_CATALOG: GameMeta[] = [
     category: 'Strategy',
     summary: 'Deduce hidden mine coordinates from adjacent tile numbers without detonating.',
     controls: 'Left click reveal · Right click flag',
-    coverImage: '/src/assets/images/game_cover_minesweeper_1796577779818.jpg',
+    coverImage: coverMinesweeper,
     accentColor: '#EF4444',
     unitLabel: 'Wins',
   },
@@ -37,7 +41,7 @@ export const GAMES_CATALOG: GameMeta[] = [
     category: 'Arcade',
     summary: 'Deflect the kinetic sphere with your paddle to shatter layered brick walls.',
     controls: 'Mouse or A/D / Left/Right arrows',
-    coverImage: '/src/assets/images/game_cover_breakout_1796577779973.jpg',
+    coverImage: coverBreakout,
     accentColor: '#10B981',
     unitLabel: 'Best',
   },
