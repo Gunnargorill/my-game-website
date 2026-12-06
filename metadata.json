@@ -1,0 +1,6 @@
+{
+  "name": "Wayfinder",
+  "description": "Clean unblocked web proxy and instant HTML5 arcade portal for seamless browsing across school and work networks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
